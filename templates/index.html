@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <!--This Head for Task Manager-->
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>TaskFlow | Task Manager</title>
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+
+    <body>
+
+        <div class="app-container">
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+
+                <div class="brand">
+                    <div class="brand-icon">T</div>
+                    <h2>TaskFlow</h2>
+                </div>
+
+                <div class="menu-label">WORKSPACE</div>
+
+                <nav class="navigation">
+                    <a href="#dashboard" class="nav-item active">
+                        <span>▦</span> Dashboard
+                    </a>
+
+                    <a href="#tasks" class="nav-item">
+                        <span>☷</span> All Tasks
+                    </a>
+
+                    <a href="#tasks" class="nav-item">
+                        <span>◷</span> Upcoming
+                    </a>
+
+                    <a href="#tasks" class="nav-item">
+                        <span>✓</span> Completed
+                    </a>
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <div class="upgrade-card">
+                        <div class="upgrade-icon">✦</div>
+                        <h3>Stay Productive!</h3>
+                        <p>Keep your tasks organized and achieve your goals.</p>
+                    </div>
+
+                    <div class="profile">
+                        <div class="avatar">OA</div>
+                        <div>
+                            <h4>My Workspace</h4>
+                            <span>Personal Account</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+
+
+            <!-- Main Content -->
+            <main class="main-content" id="dashboard">
+
+                <header class="topbar">
+                    <div>
+                        <span class="welcome">WORKSPACE / OVERVIEW</span>
+                        <h1>My Dashboard</h1>
+                    </div>
+
+                    <div class="topbar-right">
+                        <div class="date-label">✦ Stay focused today</div>
+                    </div>
+                </header>
+
+
+                <!-- Welcome Section -->
+                <section class="welcome-section">
+                    <div>
+                        <span class="welcome-tag">YOUR PRODUCTIVITY SPACE</span>
+                        <h2>Manage your day, <br> achieve your goals.</h2>
+                        <p>Organize your tasks and make every day count.</p>
+                    </div>
+
+                    <div class="welcome-decoration">✦</div>
+                </section>
+
+
+                <!-- Statistics -->
+                <section class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Total Tasks</span>
+                            <span class="stat-icon blue">☷</span>
+                        </div>
+                        <h2>{{ total_tasks | default(0) }}</h2>
+                        <p>All your tasks</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Completed</span>
+                            <span class="stat-icon green">✓</span>
+                        </div>
+                        <h2>{{ completed_tasks | default(0) }}</h2>
+                        <p>Tasks finished</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Pending</span>
+                            <span class="stat-icon orange">◷</span>
+                        </div>
+                        <h2>{{ pending_tasks | default(0) }}</h2>
+                        <p>Tasks remaining</p>
+                    </div>
+
+                </section>
+
+
+                <!-- Add Task -->
+                <section class="add-task-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Create a New Task</h2>
+                            <p>Add something you want to accomplish.</p>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('add_task') }}"
+                        method="POST"
+                        class="task-form">
+
+                        <div class="form-group full-width">
+                            <label for="title">Task Title</label>
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                placeholder="What needs to be done?"
+                                maxlength="120"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Description</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                placeholder="Add some details about your task..."
+                                rows="3"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+                                <label for="priority">Priority</label>
+                                <select name="priority" id="priority">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="due_date">Due Date</label>
+                                <input
+                                    type="date"
+                                    name="due_date"
+                                    id="due_date"
+                                >
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="add-btn">
+                            + Add New Task
+                        </button>
+
+                    </form>
+
+                </section>
+
+
+                <!-- Tasks List -->
+                <section class="tasks-section" id="tasks">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>My Tasks</h2>
+                            <p>Manage and track your daily activities.</p>
+                        </div>
+
+                        <span class="task-count">
+                            {{ total_tasks | default(0) }} Tasks
+                        </span>
+                    </div>
+
+
+                    <div class="task-list">
+
+                        {% for task in tasks %}
+
+                        <article class="task-card">
+
+                            <div class="task-main">
+
+                                <div class="task-status">
+                                    {% if task.status == 'Completed' %}
+                                    <span class="status-circle completed">✓</span>
+                                    {% else %}
+                                    <span class="status-circle pending">○</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="task-info">
+                                    <h3 class="{% if task.status == 'Completed' %}finished{% endif %}">
+                                        {{ task.title }}
+                                    </h3>
+
+                                    <p>{{ task.description or 'No description provided.' }}</p>
+
+                                    <div class="task-meta">
+
+                                        <span class="priority {{ task.priority | lower }}">
+                                            {{ task.priority }} Priority
+                                        </span>
+
+                                        {% if task.due_date %}
+                                        <span class="due-date">
+                                            ◷ {{ task.due_date }}
+                                        </span>
+                                        {% endif %}
+
+                                        <span class="task-status-text">
+                                            {{ task.status }}
+                                        </span>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <div class="task-actions">
+
+                                {% if task.status != 'Completed' %}
+                                <form action="{{ url_for('complete_task', task_id=task.id) }}"
+                                    method="POST">
+                                    <button type="submit" class="complete-btn">
+                                        Complete
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                <form action="{{ url_for('delete_task', task_id=task.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Delete this task?');">
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                        {% else %}
+
+                        <div class="empty-state">
+                            <div class="empty-icon">☷</div>
+                            <h3>No tasks yet!</h3>
+                            <p>Create your first task and start being productive.</p>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+                <footer>
+                    <p>TaskFlow © 2026 · Built with Flask & Python</p>
+                </footer>
+
+            </main>
+        </div>
+    </body>
+</html>
